@@ -102,7 +102,7 @@ def train_all(data):
     return runs, pd.DataFrame(grid_log)
 
 
-# ---------------------------------------------------------------- v3 helpers
+# ---------------------------------------------------------------- decision-rule and data helpers
 def n_words(text):
     return len(re.findall(r"[A-Za-z0-9']+", str(text)))
 

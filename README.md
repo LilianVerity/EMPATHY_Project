@@ -85,8 +85,7 @@ Neither modern model was trained on MELD, so there is no test-set leakage.
 
 ```
 ├── notebooks/
-│   ├── EMPATHY_v4_Modern_Features.ipynb   # main notebook: classic + modern + comparison (GPU)
-│   └── EMPATHY_v3_Classic_Features.ipynb  # classic features only (CPU, ~15 min)
+│   └── empathy_experiment.ipynb   # runs everything: classic + modern + comparison (Colab, GPU)
 ├── config.py              # emotions, strategies, cost matrix, settings
 ├── download_data.py       # downloads MELD's pre-extracted features + label CSVs
 ├── data.py                # loads and aligns features with labels
@@ -109,12 +108,12 @@ Neither modern model was trained on MELD, so there is no test-set leakage.
 
 ### Option A: Google Colab (recommended)
 
-1. Open `notebooks/EMPATHY_v4_Modern_Features.ipynb` in Colab.
+1. Open `notebooks/empathy_experiment.ipynb` in Colab (File → Upload notebook).
 2. **Runtime → Change runtime type → T4 GPU.**
-3. In the setup cell, paste this repo's link into `REPO_URL` (or upload the project as a zip).
-4. **Runtime → Run all.** The first run takes about 1.5–2 hours; features are cached in Google Drive, so reruns take about 15 minutes.
+3. In the Setup cell, paste this repo's link into `REPO_URL` (or upload the project as a zip).
+4. **Runtime → Run all**, and allow Google Drive access when asked.
 
-For the classic features only (no GPU, about 15 minutes), use `notebooks/EMPATHY_v3_Classic_Features.ipynb`.
+The first run takes about 1.5–2 hours, mostly feature extraction. Features are cached in Google Drive, so later runs take about 15 minutes. The notebook has a step-by-step guide at the top.
 
 ### Option B: local (classic features)
 

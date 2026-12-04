@@ -6,8 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("MELD_DATA_DIR", os.path.join(HERE, "data"))
 
 # Which features to use:
-#   "classic" = MELD's pre-extracted GloVe (text) + openSMILE (audio)   [v1-v3]
-#   "modern"  = RoBERTa (text) + wav2vec2 (audio), made by modern/extract_features.py   [v4]
+#   "classic" = MELD's pre-extracted GloVe (text) + openSMILE (audio)
+#   "modern"  = RoBERTa (text) + wav2vec2 (audio), made by modern/extract_features.py
 FEATURES = os.environ.get("MELD_FEATURES", "classic")
 MODERN_DIR = os.environ.get("MELD_MODERN_DIR", "/content/drive/MyDrive/empathy_modern_features")
 RESULTS_DIR = os.environ.get("MELD_RESULTS_DIR",
