@@ -1,0 +1,5 @@
+,diff (audio - text),CI_low,CI_high,p,significant
+mean cost,-0.0203,-0.0414,0.0004,0.0544,no
+IRR (fraction),0.0054,-0.0027,0.0138,0.2348,no
+binary cost,-0.0253,-0.0391,-0.0115,0.0008,yes
+macro-F1 (seed 0),0.0169,0.0018,0.0318,0.028,yes

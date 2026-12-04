@@ -1,0 +1,9 @@
+features,condition,macro_F1,accuracy,mean_cost,IRR_%,severe_%,IRR_%_ask_if_unsure
+classic (GloVe + openSMILE),text,0.358,0.484,0.67,12.337,3.065,10.766283524904214
+classic (GloVe + openSMILE),text+audio,0.34,0.444,0.678,10.613,1.571,10.306513409961688
+classic (GloVe + openSMILE),audio,0.176,0.206,0.918,12.031,0.383,
+classic (GloVe + openSMILE),audio effect significant?,yes,,no,yes,,
+modern (RoBERTa + wav2vec2),text,0.409,0.526,0.6,10.077,2.452,8.582375478927203
+modern (RoBERTa + wav2vec2),text+audio,0.426,0.551,0.579,10.613,2.414,8.9272030651341
+modern (RoBERTa + wav2vec2),audio,0.25,0.306,0.854,13.487,2.49,
+modern (RoBERTa + wav2vec2),audio effect significant?,yes,,no,no,,

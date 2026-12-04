@@ -1,0 +1,4 @@
+split,lines,avg_words,1_word,<= 2 words,no_letters,repeated_text,odd_characters
+train,9976,8.436347233360063,1121,1872,1,1054,0
+dev,1106,8.429475587703436,128,206,0,65,0
+test,2610,8.713793103448277,302,476,0,215,0

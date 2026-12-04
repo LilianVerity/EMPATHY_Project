@@ -1,0 +1,168 @@
+
+================================================================================
+1. DATA  (features: RoBERTa + wav2vec2)
+================================================================================
+train: 9976 utterances (dropped 13 with missing/unreadable video) | text 768-d (RoBERTa), audio 768-d (wav2vec2)
+dev  : 1106 utterances (dropped 3 with missing/unreadable video) | text 768-d (RoBERTa), audio 768-d (wav2vec2)
+test : 2610 utterances (dropped 0 with missing/unreadable video) | text 768-d (RoBERTa), audio 768-d (wav2vec2)
+
+Class distribution:
+           train  dev  test  train_%
+anger      1108  152   345     11.1
+disgust     271   22    68      2.7
+fear        268   40    50      2.7
+joy        1739  163   402     17.4
+neutral    4703  469  1256     47.1
+sadness     683  111   208      6.8
+surprise   1204  149   281     12.1
+
+Data quality check (MELD is pre-cleaned; this documents what is in it):
+ split  lines  avg_words  1_word  <= 2 words  no_letters  repeated_text  odd_characters
+train   9976       8.44    1121        1872           1           1054               0
+  dev   1106       8.43     128         206           0             65               0
+ test   2610       8.71     302         476           0            215               0
+Note: repeated_text counts identical lines like 'Okay.' - normal in conversation, kept as-is.
+No lines were removed. Section 10 checks whether very short lines change the results.
+
+================================================================================
+2. TRAINING (head = logreg; same head for every condition)
+================================================================================
+text        seed 0: best hyperparam=0.001 (dev macro-F1 0.423)
+text+audio  seed 0: best hyperparam=0.001 (dev macro-F1 0.432)
+audio       seed 0: best hyperparam=0.003 (dev macro-F1 0.259)
+
+================================================================================
+3. MAIN RESULTS (test set)  - lower is better for cost, IRR, severe, binary_cost
+================================================================================
+           accuracy macro_F1 weighted_F1 mean_cost   IRR_% severe_% binary_cost
+condition                                                                      
+text          0.526    0.409       0.559     0.600  10.077    2.452       0.474
+text+audio    0.551    0.426       0.579     0.579  10.613    2.414       0.449
+audio         0.306    0.250       0.342     0.854  13.487    2.490       0.694
+(audio-only is a diagnostic: it shows how much emotion signal the audio features carry alone; chance macro-F1 is about 0.14)
+
+Paired bootstrap (5000 resamples). Negative diff on a cost row = audio reduced cost:
+                    diff (audio - text)  CI_low  CI_high       p significant
+mean cost                      -0.0203 -0.0414   0.0004  0.0544          no
+IRR (fraction)                  0.0054 -0.0027   0.0138  0.2348          no
+binary cost                    -0.0253 -0.0391  -0.0115  0.0008         yes
+macro-F1 (seed 0)               0.0169  0.0018   0.0318  0.0280         yes
+
+================================================================================
+4. RQ3: DOES COST DROP MORE THAN F1 RISES?
+================================================================================
+               text  text+audio  relative_change_%
+macro_F1      0.409       0.426              4.122
+mean_cost     0.600       0.579             -3.387
+IRR_%        10.077      10.613              5.323
+severe_%      2.452       2.414             -1.563
+binary_cost   0.474       0.449             -5.331
+
+Across all 16 text / text+audio models (dev set): Spearman rho(macro-F1, cost) = -0.907 (p=1.24e-06)
+Model pairs where the higher-F1 model ALSO had higher cost: 13 of 120
+
+================================================================================
+5. PER-EMOTION RESULTS (which emotions does audio help?)
+================================================================================
+          n_test  F1_text  F1_audio    dF1  IRR%_text  IRR%_audio    dIRR  cost_text  cost_audio  dcost
+anger        345    0.399     0.458  0.059     21.449      21.449   0.000      0.959       0.872 -0.087
+sadness      208    0.331     0.368  0.037     23.558      22.596  -0.962      0.942       0.899 -0.043
+fear          50    0.131     0.156  0.025     16.000      24.000   8.000      0.900       1.040  0.140
+neutral     1256    0.680     0.697  0.018      0.000       0.000   0.000      0.424       0.397 -0.027
+surprise     281    0.546     0.562  0.016      9.964      11.032   1.068      0.491       0.491  0.000
+joy          402    0.553     0.553 -0.000     23.383      23.881   0.498      0.684       0.682 -0.002
+disgust       68    0.225     0.188 -0.036     14.706      25.000  10.294      0.691       0.897  0.206
+(note: neutral IRR is always 0 because every mistake on a neutral line costs 1)
+
+================================================================================
+6. CONFUSION ANALYSIS (which emotion pairs does audio separate?)
+================================================================================
+Pairs audio SEPARATES most:
+                pair  confusion_text  confusion_audio  change  max_cost
+   fear <-> sadness           0.155            0.118  -0.037         1
+disgust <-> sadness           0.090            0.058  -0.032         1
+     anger <-> fear           0.105            0.086  -0.019         1
+   disgust <-> fear           0.079            0.062  -0.017         1
+ anger <-> surprise           0.103            0.092  -0.012         1
+neutral <-> sadness           0.123            0.112  -0.011         2
+
+Pairs that get MORE confused with audio:
+                 pair  confusion_text  confusion_audio  change  max_cost
+   anger <-> sadness           0.095            0.106   0.011         1
+disgust <-> surprise           0.060            0.078   0.018         1
+        fear <-> joy           0.062            0.086   0.024         3
+ disgust <-> neutral           0.098            0.154   0.056         2
+
+Top inappropriate-response errors (contribution to mean cost):
+              error strategy_given  cost  share_text  share_audio  change
+      anger -> joy      Celebrate     3      0.0471       0.0448 -0.0023
+      joy -> anger       Validate     2      0.0307       0.0299 -0.0008
+  anger -> neutral         Inform     2      0.0253       0.0268  0.0015
+sadness -> neutral         Inform     2      0.0238       0.0230 -0.0008
+   surprise -> joy      Celebrate     2      0.0215       0.0238  0.0023
+    sadness -> joy      Celebrate     3      0.0207       0.0195 -0.0011
+    joy -> disgust    Acknowledge     2      0.0153       0.0169  0.0015
+       joy -> fear       Reassure     2      0.0138       0.0100 -0.0038
+    joy -> sadness        Comfort     2      0.0123       0.0169  0.0046
+disgust -> neutral         Inform     2      0.0069       0.0130  0.0061
+
+================================================================================
+7. ROBUSTNESS: does the conclusion depend on the cost weights?
+================================================================================
+           cost_scheme  mean_cost_text  mean_cost_audio  IRR%_text  IRR%_audio audio_lower_cost audio_lower_IRR
+       weighted (ours)           0.600            0.579     10.077      10.613              yes              no
+binary (any error = 1)           0.474            0.449      0.000       0.000              yes            same
+    flattened (3 -> 2)           0.575            0.555     10.077      10.613              yes              no
+(no cost_matrix_group.csv yet - run cost_agreement.py after your groupmates rate the matrix)
+
+================================================================================
+8. ASK WHEN UNSURE: does a smarter decision rule reduce inappropriate responses?
+================================================================================
+always guess   = pick the most likely emotion (what sections 3-7 use)
+ask if unsure  = if top confidence < threshold, choose Clarify (ask) instead; threshold tuned on dev,
+                 asking on at most 25% of lines
+safest choice  = pick the strategy with the lowest EXPECTED cost (Elkan, 2001); no limit on asking
+
+ condition          rule  mean_cost  IRR_%  severe_%  clarify_%  right_strategy_%  threshold
+      text  always guess      0.600 10.077     2.452     13.218            52.567        NaN
+      text ask if unsure      0.600  8.582     2.261     22.605            50.805       0.28
+      text safest choice      0.692  5.019     0.307     32.989            36.130        NaN
+text+audio  always guess      0.579 10.613     2.414     12.950            55.096        NaN
+text+audio ask if unsure      0.582  8.927     2.184     21.456            52.950       0.29
+text+audio safest choice      0.645  5.134     0.268     30.421            40.881        NaN
+
+Paired bootstrap (negative = second option makes FEWER inappropriate responses / lower cost):
+                comparison (second minus first)  IRR diff (pts)       IRR CI IRR significant  cost diff         cost CI cost significant
+            text: ask-if-unsure vs always-guess          -1.494 [-2.0, -1.1]             yes      0.001 [-0.008, 0.009]               no
+      text+audio: ask-if-unsure vs always-guess          -1.686 [-2.2, -1.2]             yes      0.002 [-0.007, 0.011]               no
+text+ask vs text+audio+guess (rule vs modality)          -2.031 [-2.9, -1.1]             yes      0.021  [0.000, 0.042]               no
+                   text: safest vs always-guess          -5.057 [-6.0, -4.1]             yes      0.092  [0.069, 0.116]              yes
+
+================================================================================
+9. WHEN DOES AUDIO HELP? (results by type of line, 'always guess' rule)
+================================================================================
+ line type    n  IRR%_text  IRR%_audio  IRR_change  severe%_text  severe%_audio note
+ 1-2 words  476       7.77        8.61        0.84          2.94           3.78     
+ 3-5 words  573      10.47       11.17        0.70          3.66           3.84     
+6-10 words  705      10.92       10.92        0.00          2.70           1.99     
+ 11+ words  856      10.40       11.10        0.70          1.17           1.05     
+   has '!'  802      17.08       17.33        0.25          6.86           6.86     
+   has '?'  687       6.11        7.28        1.16          0.44           0.29     
+ no ! or ? 1281       7.65        7.96        0.31          0.62           0.55     
+(negative IRR_change = audio reduced inappropriate responses for that kind of line)
+
+================================================================================
+10. DATA CHECK: do results change without very short lines (<= 2 words)?
+================================================================================
+                  subset    n  condition  macro_F1  mean_cost  IRR_%  severe_%
+          all test lines 2610       text     0.409      0.600 10.077     2.452
+          all test lines 2610 text+audio     0.426      0.579 10.613     2.414
+without very short lines 2134       text     0.388      0.643 10.590     2.343
+without very short lines 2134 text+audio     0.407      0.617 11.059     2.109
+
+================================================================================
+DONE
+================================================================================
+Audio fixed 42 inappropriate responses and broke 34 correct ones.
+All tables and figures saved in /content/meld-empathy-project/results_modern
+Run the demo with:  python demo.py

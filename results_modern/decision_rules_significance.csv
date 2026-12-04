@@ -1,0 +1,5 @@
+comparison (second minus first),IRR diff (pts),IRR CI,IRR significant,cost diff,cost CI,cost significant
+text: ask-if-unsure vs always-guess,-1.494252873563219,"[-2.0, -1.1]",yes,0.0007662835249042654,"[-0.008, 0.009]",no
+text+audio: ask-if-unsure vs always-guess,-1.6858237547892716,"[-2.2, -1.2]",yes,0.0022988505747125743,"[-0.007, 0.011]",no
+text+ask vs text+audio+guess (rule vs modality),-2.030651340996169,"[-2.9, -1.1]",yes,0.021072796934865856,"[0.000, 0.042]",no
+text: safest vs always-guess,-5.057471264367816,"[-6.0, -4.1]",yes,0.09233716475095788,"[0.069, 0.116]",yes

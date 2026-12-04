@@ -1,0 +1,4 @@
+condition,accuracy,macro_F1,weighted_F1,mean_cost,IRR_%,severe_%,binary_cost
+text,0.526,0.409,0.559,0.600,10.077,2.452,0.474
+text+audio,0.551,0.426,0.579,0.579,10.613,2.414,0.449
+audio,0.306,0.250,0.342,0.854,13.487,2.490,0.694

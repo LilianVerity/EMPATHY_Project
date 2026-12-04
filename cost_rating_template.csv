@@ -1,0 +1,8 @@
+TRUE feeling \ system responded with,Validate (anger),Acknowledge (disgust),Reassure (fear),Celebrate (joy),Inform (neutral),Comfort (sadness),Clarify (surprise)
+anger,0,,,,,,
+disgust,,0,,,,,
+fear,,,0,,,,
+joy,,,,0,,,
+neutral,,,,,0,,
+sadness,,,,,,0,
+surprise,,,,,,,0
