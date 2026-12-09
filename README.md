@@ -34,7 +34,7 @@ Every experiment is run twice: with classic features (GloVe + openSMILE) and wit
 2. **Audio's benefit depends on the text model.** Audio reduced inappropriate responses only with weak text features. With RoBERTa, the text alone already avoided most of the errors audio used to fix. With classic features, audio helped most on short (1–2 word) and exclamatory lines, where the words carry little emotional information.
 3. **"Ask if unsure" worked in every setup.** Choosing a clarifying question when confidence is low significantly reduced IRR in all four configurations. With modern features, **text + asking (8.6%) beat text + audio (10.6%)**, a significant difference of 2.0 points (95% CI [−2.9, −1.1]).
 
-All significance claims use a paired bootstrap over test utterances (5,000 resamples).
+All significance claims use a paired bootstrap over test utterances (5,000 resamples for IRR and cost; 2,000 for macro-F1).
 
 ---
 
@@ -45,7 +45,7 @@ MELD utterance ──► features ──► classifier ──► predicted emoti
                   text / text+audio   (same for every condition)
 ```
 
-**Dataset.** [MELD](https://affective-meld.github.io/) (Poria et al., 2019): about 13.7k utterances from *Friends*, each labeled with one of 7 emotions. Official train/dev/test splits (9,989 / 1,109 / 2,610).
+**Dataset.** [MELD](https://affective-meld.github.io/) (Poria et al., 2019): about 13,700 utterances from *Friends*, each labeled with one of 7 emotions. Official train/dev/test splits (9,989 / 1,109 / 2,610).
 
 **Features**
 
@@ -75,7 +75,7 @@ Neither modern model was trained on MELD, so there is no test-set leakage.
 **Decision rules**
 - *Always guess:* pick the most likely emotion.
 - *Ask if unsure:* choose Clarify when the top probability is below a threshold. The threshold is tuned on dev to minimize IRR while asking on at most 25% of lines.
-- *Safest choice:* minimum expected cost (Elkan, 2001), with no limit on asking. This one reduces IRR most but asks on 30–60% of lines.
+- *Safest choice:* minimum expected cost (Elkan, 2001), with no limit on asking. This one reduces IRR most but asks on 30–63% of lines.
 
 **Robustness and checks:** binary and flattened cost matrices, results with and without very short lines, a data quality report, an audio-only diagnostic, and per-emotion and per-line-type breakdowns.
 
@@ -95,8 +95,6 @@ Neither modern model was trained on MELD, so there is no test-set leakage.
 ├── modern/
 │   ├── prepare_raw.py     # downloads MELD raw videos (~11 GB)
 │   └── extract_features.py# RoBERTa + wav2vec2 features (resumable)
-├── cost_agreement.py, Cost_Matrix_Rating_Form.xlsx, cost_rating_template.csv, RATING_INSTRUCTIONS.md
-│                          # optional: collect independent cost ratings + agreement
 ├── results/               # classic-feature results (CSVs, figures, log)
 ├── results_modern/        # modern-feature results
 └── results_compare/       # comparison table + figure
